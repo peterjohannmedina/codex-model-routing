@@ -184,6 +184,9 @@ class Ledger:
                         event['execution_status'] = previous['execution_status']
                         if event.get('error') == 'stream_ended_without_completion': event['error'] = previous.get('error')
                 if previous['stage'] > event['stage']: return False
+                # Preflight zeros describe the check, not the subsequent evaluation.
+                if event['source'] == 'router' and previous['stage'] == 0 and event['stage'] > 0:
+                    previous.pop('evaluator_usage', None)
                 # Late non-null usage enriches the same request; repeats never sum.
                 for key, value in event.items():
                     if key not in raw: event[key] = previous.get(key)
