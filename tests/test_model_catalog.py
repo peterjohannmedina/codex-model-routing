@@ -165,6 +165,18 @@ class Eligibility(unittest.TestCase):
         with self.assertRaisesRegex(core.RoutingError,'native_model_or_effort_unavailable'):
             runtime.route(value,self.config(['gpt-6.1-sol']),native_catalog=snapshot())
 
+    def test_required_modalities_have_the_same_schema_without_an_allowlist(self):
+        for required in (None, [], 'image', ['text', 'video']):
+            value = dict(packet(), required_modalities=required)
+            with self.subTest(required=required), self.assertRaisesRegex(core.RoutingError, 'invalid_required_modalities'):
+                core.Request.parse(value)
+            for allowed in (None, ['gpt-6.1-sol']):
+                with self.subTest(required=required, allowed=allowed), self.assertRaisesRegex(
+                        core.RoutingError, 'invalid_required_modalities'):
+                    runtime.prepare(value, self.config(allowed), offline=True, native_catalog=snapshot())
+        value = dict(packet(), required_modalities=['text', 'image'])
+        self.assertEqual(core.Request.parse(value).fallback.id, value['fallback_id'])
+
     def test_new_model_requires_explicit_selection_and_returned_effort(self):
         value=packet();value['available_models']['future-codex-model']=['low']
         value['candidates'].insert(0,{'id':'new','action':'switch','model':'future-codex-model','effort':'low'})
