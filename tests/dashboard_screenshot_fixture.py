@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import routing_dashboard as dashboard
 import routing_state as state
 
-REVIEWED_SOURCE = 'e9307d1ce4e5ad7b3ce6d94fb3ca2576a6cd88de'
+REVIEWED_SOURCE = 'd38a7b41e74bea7ef315b71b4f44ad63bb5b1904'
 FIXTURE = ROOT / 'tests/fixtures/dashboard-screenshot.json'
 # Git blob IDs from REVIEWED_SOURCE; no history fetch is needed in shallow CI.
 REVIEWED_FILES = {
@@ -19,9 +19,9 @@ REVIEWED_FILES = {
     'assets/dashboard/style.css': 'b14911924be433b177ec9826e9763d838f69d9c9',
     'assets/dashboard/router-mark.svg': '26ccfb0cb47968c96187a1c9da5cf66f9b7122d1',
     'scripts/routing_dashboard.py': '48dca2d21402fa0aa890a4df2b8bcbe6c95faea0',
-    'scripts/routing_state.py': '1bf8905fd7531c26e1dbfc439cd90706333a8d6c',
+    'scripts/routing_state.py': '6e489e0810e709393665d76c88fa0c3ff2ad1ab3',
     'scripts/routing_runtime.py': '50eed09f84c16d113b112dfea29141a7aca5d06a',
-    'scripts/routing_decision.py': '1bb0a68c4fc622fd3b37a6e963250cf1c6ccac03',
+    'scripts/routing_decision.py': '6f3a6f7bb9dd03013d1e8f4733066520c7db5cfc',
     'scripts/routing_otel.py': '948c3a56a3d6771ff063fb86c00e5c2e08c7feb5',
     'scripts/routing_catalog.py': 'ef388f2388b4afea84286a9a58ddd107ca498a9c',
 }
