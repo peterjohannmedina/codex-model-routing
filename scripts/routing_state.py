@@ -147,6 +147,9 @@ class Ledger:
         connection = sqlite3.connect(self.path, timeout=0.25)
         connection.execute('PRAGMA secure_delete=ON')
         connection.execute('CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, updated REAL NOT NULL, body TEXT NOT NULL)')
+        connection.execute('''CREATE TABLE IF NOT EXISTS outcomes (
+            id TEXT PRIMARY KEY, updated REAL, workload TEXT, check_id TEXT, adapter TEXT,
+            model TEXT, effort TEXT, passed INTEGER, elapsed_ms INTEGER, tokens INTEGER, cost REAL)''')
         if os.name != 'nt': self.path.chmod(0o600)
         try:
             with connection: yield connection
@@ -154,6 +157,8 @@ class Ledger:
             connection.close()
 
     def prune(self, connection):
+        connection.execute('DELETE FROM outcomes WHERE updated < ?', (time.time() - self.settings.retention_days * 86400,))
+        connection.execute('DELETE FROM outcomes WHERE id NOT IN (SELECT id FROM outcomes ORDER BY updated DESC, id LIMIT ?)', (self.settings.max_events,))
         connection.execute('DELETE FROM events WHERE updated < ?', (time.time() - self.settings.retention_days * 86400,))
         connection.execute('DELETE FROM events WHERE id NOT IN (SELECT id FROM events ORDER BY updated DESC, id LIMIT ?)', (self.settings.max_events,))
 
@@ -217,6 +222,7 @@ class Ledger:
         if self.path.exists():
             with self.connect() as connection:
                 connection.execute('DELETE FROM events')
+                connection.execute('DELETE FROM outcomes')
                 connection.commit()
                 connection.execute('VACUUM')
 
