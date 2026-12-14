@@ -2,6 +2,7 @@ import copy
 from dataclasses import replace
 import io
 import json
+import os
 import shutil
 from pathlib import Path
 import sys
@@ -401,7 +402,7 @@ class RoutingTests(unittest.TestCase):
             routing.Request.parse(value)
 
     def test_cli_offline_default_and_error_code(self):
-        with tempfile.TemporaryDirectory(dir=ROOT.parent) as directory:
+        with tempfile.TemporaryDirectory(dir=ROOT.parent) as directory, patch.dict(os.environ, {'CODEX_HOME': directory}):
             path = Path(directory) / "packet.json"
             path.write_text(json.dumps(packet()), encoding="utf-8")
             output = io.StringIO()
@@ -420,7 +421,7 @@ class PackageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT.parent) as directory:
             user = Path(directory)
             source = user / 'source'
-            shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns('.git', '__pycache__'))
+            shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns('.git', '__pycache__', '.venv', 'dist'))
             (source / '.env').write_text('synthetic excluded fixture')
             (source / '.dashboard-launch-synthetic.html').write_text('synthetic private bootstrap fixture')
             (source / 'scripts' / 'synthetic.dpapi').write_text('synthetic excluded fixture')
@@ -460,7 +461,7 @@ class PackageTests(unittest.TestCase):
                 '-Offline'], capture_output=True, text=True, timeout=20,
                 env={**__import__('os').environ, 'CODEX_HOME': str(user / '.codex')})
             self.assertEqual(launched.returncode, 0, launched.stderr)
-            self.assertEqual(json.loads(launched.stdout)['recommendation']['model'], 'gpt-6.1-sol')
+            self.assertEqual(json.loads(launched.stdout)['recommendation']['model'], 'gpt-6.2-sol')
             # An opt-in legacy install must preserve existing user-owned profiles.
             existing = user / '.codex' / 'agents' / 'muse-worker.toml'
             existing.write_text('user-owned local profile\n')
@@ -473,10 +474,10 @@ class PackageTests(unittest.TestCase):
     def test_native_profiles_match_current_codex_combinations(self):
         import tomllib
         expected = {"luna-efficient": ("gpt-6-luna", "high"),
-                    "sol-general": ("gpt-6.1-sol", "low"),
-                    "terra-general": ("gpt-6.1-sol", "low"),
-                    "sol-expert": ("gpt-6.1-sol", "high"),
-                    "astra-integrator": ("gpt-6-astra", "low")}
+                    "sol-general": ("gpt-6.2-sol", "low"),
+                    "terra-general": ("gpt-6.2-sol", "low"),
+                    "sol-expert": ("gpt-6.2-sol", "high"),
+                    "astra-integrator": ("gpt-6.3-astra", "medium")}
         for profile, pair in expected.items():
             data = tomllib.loads((ROOT / "assets" / "agents" / (profile + ".toml")).read_text())
             self.assertEqual((data["model"], data["model_reasoning_effort"]), pair)

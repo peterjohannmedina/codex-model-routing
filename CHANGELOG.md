@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.14.1
+
+- Package a local plugin with nine MCP tools and an optional standalone skill.
+- Refresh native profiles and remove automatic planning for routine tasks.
+- Track checked outcomes, paired usage deltas and opt-in adaptive recommendations.
+- Validate local text responses and expose host feature status without native dispatch.
+
 ## Unreleased - 2026-10-17
 
 - Retain bounded admitted choices, validated probabilities, confidence, selection
