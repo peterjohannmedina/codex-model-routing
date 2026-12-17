@@ -227,8 +227,7 @@ def restrict(packet, allowed, value, home=None):
     import routing_decision as core
     packet = deepcopy(packet)
     models = {m['id']:m for m in value['models']} if value and public(value,home)['status']=='queried' else {}
-    required = packet.get('required_modalities', ['text'])
-    if not isinstance(required,list) or not required or any(m not in ('text','image','audio') for m in required): raise core.RoutingError('invalid_required_modalities')
+    required = core.required_modalities(packet)
     catalog = packet.get('available_models')
     if not isinstance(catalog,dict): raise core.RoutingError('missing_catalog')
     packet['available_models'] = {name:[e for e in efforts if e in models[name]['efforts'] and e in EFFORTS]
