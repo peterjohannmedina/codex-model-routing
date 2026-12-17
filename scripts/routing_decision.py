@@ -55,6 +55,14 @@ def number(value: object, minimum: float, maximum: float) -> bool:
             and math.isfinite(value))
 
 
+def required_modalities(packet: dict) -> list[str]:
+    required = packet.get("required_modalities", ["text"])
+    if (not isinstance(required, list) or not required
+            or any(m not in ("text", "image", "audio") for m in required)):
+        raise RoutingError("invalid_required_modalities")
+    return required
+
+
 def read_json(text: str) -> object:
     def pairs(items):
         result = {}
@@ -156,9 +164,7 @@ class Request:
         for key in ("conservation_mode", "stronger_exception", "local_work_eligible", "require_local"):
             if type(value.get(key, False)) is not bool:
                 raise RoutingError("invalid_policy_flag")
-        required = value.get("required_modalities", ["text"])
-        if not isinstance(required, list) or not required or any(m not in ("text", "image", "audio") for m in required):
-            raise RoutingError("invalid_required_modalities")
+        required_modalities(value)
         catalog = value["available_models"]
         if not isinstance(catalog, dict):
             raise RoutingError("missing_catalog")
@@ -376,7 +382,7 @@ class DecisionsProvider:
                         or not number(item.get("probability"), 0, 1)):
                     raise ValueError("invalid_probability")
                 distribution[item["value"]] = item["probability"]
-            if abs(sum(distribution.values()) - 1) > 0.01:
+            if not 0.99 <= math.fsum(distribution.values()) <= 1.01:
                 raise ValueError("invalid_probability_sum")
             if distribution[answer["choice"]] < max(distribution.values()):
                 raise ValueError("choice_distribution_mismatch")

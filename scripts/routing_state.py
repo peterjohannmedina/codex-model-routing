@@ -109,7 +109,7 @@ def sanitize(raw):
     ids = {c['id'] for c in result['admitted_choices'] or []}
     result['choice_probabilities'] = (dict(distribution) if ids and isinstance(distribution, dict)
         and set(distribution) == ids and all(probability(v) is not None for v in distribution.values())
-        and abs(sum(distribution.values()) - 1) <= 0.01 else None)
+        and 0.99 <= math.fsum(distribution.values()) <= 1.01 else None)
     for key in ('evaluator_attempts', 'downstream_attempts', 'command_items', 'elapsed_ms', 'selection_elapsed_ms'):
         result[key] = count(raw.get(key))
     for key in ('local_enabled', 'decisions_enabled', 'evaluator_attempted', 'evaluator_succeeded', 'evaluator_fallback'):

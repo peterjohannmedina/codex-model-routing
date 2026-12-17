@@ -93,6 +93,25 @@ class EntryPoints(unittest.TestCase):
         self.assertEqual(totals['evaluator']['output_tokens']['unknown_requests'], 0)
         self.assertIsNone(totals['evaluator_base_cost_estimate_usd'])
 
+    def test_probability_sum_tolerance_includes_both_endpoints(self):
+        for other, accepted in ((0.0899, False), (0.09, True), (0.11, True), (0.1101, False)):
+            probabilities = {'sol_medium': other, 'luna_high': 0.9, 'astra_low': 0}
+
+            def response(body):
+                result = json.loads(reply(body))
+                for choice in result['answers'][0]['probabilities']:
+                    choice['probability'] = probabilities[choice['value']]
+                return json.dumps(result).encode()
+
+            with self.subTest(other=other):
+                code, result, calls = self.invoke(core.main, '--allow-api', transport=response)
+                self.assertEqual(code, 0)
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(result['provenance']['fallback_reason'], None if accepted else 'invalid_response')
+                row = next(e for e in state.Ledger(self.root).snapshot()
+                           if e['request_id'] == result['ledger']['request_id'])
+                self.assertEqual(row['choice_probabilities'], probabilities if accepted else None)
+
     def test_explicit_rules_and_no_spending_consent_never_call(self):
         for entry in (runtime.main,core.main):
             for args,reason in [(('--provider','rules','--allow-api'),'provider_disabled'),((),'api_not_authorized')]:
