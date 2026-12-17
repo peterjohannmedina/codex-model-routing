@@ -22,3 +22,6 @@ usage.sqlite3*
 otel-config-before-*.toml
 otel-setup-receipt.json
 .otel-setup.lock
+
+.venv/
+dist/

@@ -3,8 +3,8 @@
   "summary": "A bounded code-reading task with an explicit acceptance check; preserve existing context if switching will cost more than it saves.",
   "available_models": {
     "gpt-6-luna": ["low", "medium", "high", "xhigh", "max"],
-    "gpt-6.1-sol": ["low", "medium", "high", "xhigh", "max", "ultra"],
-    "gpt-6-astra": ["low", "medium", "high", "xhigh", "max", "ultra"],
+    "gpt-6.2-sol": ["low", "medium", "high", "xhigh", "max", "ultra"],
+    "gpt-6.3-astra": ["low", "medium", "high", "xhigh", "max", "ultra"],
     "gpt-6-sol": ["low", "medium", "high", "xhigh", "max", "ultra"]
   },
   "conservation_mode": false,
@@ -17,7 +17,7 @@
     {
       "id": "stay_sol_low",
       "action": "stay",
-      "model": "gpt-6.1-sol",
+      "model": "gpt-6.2-sol",
       "effort": "low",
       "description": "Preserve the current model and context; the parent selected this safe fallback."
     },
@@ -29,10 +29,10 @@
       "description": "Bounded independent code reading with a clear success shape."
     },
     {
-      "id": "astra_low",
+      "id": "astra_medium",
       "action": "switch",
-      "model": "gpt-6-astra",
-      "effort": "low",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
       "description": "Consider only if sustained judgment needs outweigh context transfer and latency."
     }
   ]

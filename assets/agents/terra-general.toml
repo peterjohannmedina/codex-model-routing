@@ -1,6 +1,6 @@
 name = "terra-general"
-description = "Compatibility profile for existing terra-general callers; uses GPT-6.1 Sol for everyday engineering. Prefer sol-general for new tasks."
-model = "gpt-6.1-sol"
+description = "Compatibility profile for existing terra-general callers; uses GPT-6.2 Sol for everyday engineering. Prefer sol-general for new tasks."
+model = "gpt-6.2-sol"
 model_reasoning_effort = "low"
 nickname_candidates = ["Terra Explorer", "Terra Builder", "Terra Analyst"]
 developer_instructions = """
