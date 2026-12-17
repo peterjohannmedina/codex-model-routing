@@ -22,13 +22,14 @@ import urllib.request
 
 ENDPOINT = "https://api.openai.com/v1/decisions"
 DECISION_MODEL = "gpt-6-luna"
-POLICY_VERSION = "2026-10-15.3"
+POLICY_VERSION = "2026-12-14.1"
 MIN_DECISIONS_CHOICES = 2
 MAX_DECISIONS_CHOICES = 255
 MAX_PACKET_BYTES = 32768
 MAX_RESPONSE_BYTES = 65536
 EFFORTS = {"low", "medium", "high", "xhigh", "max", "ultra"}
 NATIVE_MODELS = {
+    "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra",
     "gpt-6-luna", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-astra",
     "gpt-5.6-luna", "gpt-5.6-terra", "gpt-5.6-sol",
 }

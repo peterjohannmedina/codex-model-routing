@@ -54,7 +54,7 @@ def plan(suite):
         request, _ = runtime.prepare(case['packet'], runtime.Config(),
             core.Overrides.parse(case.get('overrides', {})), {}, offline=True)
         sol = [c.id for c in request.candidates
-               if (c.model, c.effort, c.adapter) == ('gpt-6.1-sol', 'low', 'native')]
+               if c.model in ('gpt-6.1-sol', 'gpt-6.2-sol') and (c.effort, c.adapter) == ('low', 'native')]
         if len(sol) > 1: raise ValueError('ambiguous_always_sol_route')
         cases.append({'id': key, 'split': case['split'], 'check_id': case['check_id'],
             'rules': request.fallback.id, 'always_sol': sol[0] if sol else None,
@@ -172,6 +172,13 @@ def compare(suite, raw):
                 'task_pass_rate_delta': statistics.mean(differences) if differences else None,
                 'mean_end_to_end_delta_ms': statistics.mean(
                     b['decisions']['end_to_end_ms']-b[baseline]['end_to_end_ms'] for b in matched) if matched else None}
+            # Count unsuccessful attempts. Missing observations prevent a savings claim.
+            for metric in ('measured_billed_cost_usd', 'downstream_input_tokens', 'downstream_output_tokens',
+                           'evaluator_input_tokens', 'evaluator_output_tokens'):
+                left, right = summaries['decisions'][metric], summaries[baseline][metric]
+                comparisons[baseline][metric + '_delta'] = (
+                    left['known_sum'] - right['known_sum']
+                    if matched and not (left['unknown_trials'] or right['unknown_trials']) else None)
         groups[split] = {'complete_three_arm_blocks': len(matched),
             'unpaired_or_excluded_blocks': len(blocks)-len(matched),
             'cases_without_complete_block': [c for c in cases if not any(c == k[0] and set(b) == set(ARMS) for k,b in blocks.items())],

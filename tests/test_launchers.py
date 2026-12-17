@@ -251,7 +251,7 @@ class UnixInstall(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=ROOT.parent) as directory:
             user = Path(directory)
             source = user / 'source'
-            shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns('.git', '__pycache__'))
+            shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns('.git', '__pycache__', '.venv', 'dist'))
             (source / '.env').write_text('synthetic excluded fixture')
             (source / '.dashboard-launch-synthetic.html').write_text('synthetic private bootstrap fixture')
             (source / 'scripts' / 'synthetic.dpapi').write_text('synthetic excluded fixture')
