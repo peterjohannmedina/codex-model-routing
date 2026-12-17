@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import routing_dashboard as dashboard
 import routing_state as state
 
-REVIEWED_SOURCE = '3ce4f286b2928e1a34e2adc6177ec79d0e2ee5ee'
+REVIEWED_SOURCE = '0bfacbb62affe53c60e08963e8ca47d780e5faf7'
 FIXTURE = ROOT / 'tests/fixtures/dashboard-screenshot.json'
 # Git blob IDs from REVIEWED_SOURCE; no history fetch is needed in shallow CI.
 REVIEWED_FILES = {
