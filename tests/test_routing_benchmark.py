@@ -36,6 +36,9 @@ class Benchmark(unittest.TestCase):
         result = benchmark.compare(self.suite, self.results)['splits']['holdout']
         self.assertEqual(result['complete_three_arm_blocks'], 6)
         decisions = result['arms']['decisions']
+        delta = result['decisions_minus_baseline']['rules']
+        self.assertIsNone(delta['measured_billed_cost_usd_delta'])
+        self.assertEqual(delta['evaluator_input_tokens_delta'], 480)
         self.assertEqual(decisions['task_passes'], 5)
         self.assertAlmostEqual(decisions['task_pass_rate'], 5/6)
         self.assertEqual(decisions['end_to_end_p50_ms'], 1650)

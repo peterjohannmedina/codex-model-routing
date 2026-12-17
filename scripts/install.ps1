@@ -94,7 +94,7 @@ if (
 function Copy-RoutingPackage {
     param([string]$From, [string]$To)
     foreach ($entry in Get-ChildItem -LiteralPath $From -Force) {
-        if ($entry.Name -eq '.git' -or $entry.Name -eq '__pycache__' -or
+        if ($entry.Name -in @('dist', '.venv') -or $entry.Name -eq '.git' -or $entry.Name -eq '__pycache__' -or
             $entry.Name -like '*.pyc' -or $entry.Name -like '*.dpapi' -or $entry.Name -like '.env*' -or
             $entry.Name -like 'usage.sqlite3*' -or $entry.Name -like '*.capability' -or $entry.Name -like 'otel-config-before-*' -or
             $entry.Name -eq 'otel-setup-receipt.json' -or $entry.Name -eq '.otel-setup.lock' -or $entry.Name -like '.dashboard-launch-*') { continue }

@@ -1,6 +1,31 @@
 # Codex Model Routing
 
-A Codex skill for routing work across Luna, Terra, Sol, and Astra. It chooses models, reasoning effort, and subagents to fit the task, weighing capability, available usage, context transfer, and coordination costs, with a built-in option to delegate bounded subtasks to local LLMs.
+Compare native Codex and local inference routes, enforce eligibility and budget
+checks, and evaluate measured task results. Codex owns native orchestration.
+The local plugin bundles a focused skill and nine MCP tools. The standalone
+skill, dashboard and Python CLI remain available.
+
+**[Install the plugin and try a routing comparison](references/hybrid-routing.md)**
+
+The MCP plugin uses uv and a locked Python SDK. It can recommend a route or run
+an explicitly authorized local text task. It never changes the current model.
+Adaptive recommendations are opt-in and require verified task results.
+
+## Changelog
+
+<!-- latest-release:start -->
+### 2026-12-14 — Hybrid Routing v0.1.0
+
+- **Updated Astra Integrator to GPT-6.3 Astra** (`gpt-6.3-astra`) with `medium` reasoning effort by default.
+- Updated the general and expert Sol profiles to GPT-6.2 Sol.
+- Added a local Codex plugin with nine MCP tools. The standalone skill and CLI remain available.
+- Added opt-in recommendations based on verified task outcomes, latency and usage.
+- Added checks for incomplete local responses and unexpected model IDs. The plugin also reports native model-switching support.
+<!-- latest-release:end -->
+
+[View the full changelog](CHANGELOG.md)
+
+## Standalone runtime
 
 Native Codex routing works with **no extra providers**. OpenAI Decisions and
 generic local execution are independently optional and disabled by default.
@@ -203,13 +228,13 @@ ChatGPT chats remain unverified or unsupported.
 
 ## Usage
 
-The routing skill is intended to apply automatically to nontrivial work. It can also be invoked explicitly with:
+For hybrid routing or usage comparisons, invoke the skill with:
 
 ```text
 $codex-model-routing
 ```
 
-The router chooses whether to keep work in the current session or delegate a bounded task. Native defaults are GPT-6 Luna (`high`), GPT-6.1 Sol (`low`, or `high` for expert work), and optional GPT-6 Astra (`low`). GPT-6 Sol remains a compatibility route. Availability and supported efforts depend on the active Codex catalog. `terra-general` remains an alias profile for existing callers and now uses GPT-6.1 Sol; new tasks should use `sol-general`.
+The router chooses whether to keep work in the current session or delegate a bounded task. Native defaults are GPT-6 Luna (`high`), GPT-6.2 Sol (`low`, or `high` for expert work), and optional GPT-6.3 Astra (`medium`). GPT-6 Sol remains a compatibility route. Availability and supported efforts depend on the active Codex catalog. `terra-general` remains an alias profile for existing callers and now uses GPT-6.2 Sol; new tasks should use `sol-general`.
 
 ## Decisions routing provider
 
