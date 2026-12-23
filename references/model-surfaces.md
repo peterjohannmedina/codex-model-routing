@@ -1,40 +1,19 @@
 # Codex routing surfaces
 
-Verified 2026-10-15 against [official model guidance](https://learn.chatgpt.com/docs/models),
-the installed Codex CLI 0.162.1 help, and its local `models_cache.json` catalog
-(fetched 2026-10-15, catalog client version 0.162.0). A local catalog is runtime
-selection evidence for this host, not a guarantee of access on another account.
+Checked on 2026-12-14 with CLI 0.177.4. These profiles are starting points.
+Confirm the active account's model and effort pairs before selecting one.
+[Native model guidance](https://learn.chatgpt.com/docs/model-selection)
 
-## Models and reasoning effort
+| Profile | Model | Starting effort |
+| --- | --- | --- |
+| luna-efficient | gpt-6-luna | high, max in conservation |
+| sol-general, terra-general (alias) | gpt-6.2-sol | low |
+| sol-expert | gpt-6.2-sol | high |
+| astra-integrator | gpt-6.3-astra | medium |
 
-| Route | Exact ID | Package starting effort | Observed Codex efforts |
-| --- | --- | --- | --- |
-| Luna | `gpt-6-luna` | `high` (`max` in conservation mode) | low, medium, high, xhigh, max |
-| Sol | `gpt-6.1-sol` | `low` (expert profile: `high`) | low, medium, high, xhigh, max, ultra |
-| Previous Sol | `gpt-6-sol` | retain current supported effort | low, medium, high, xhigh, max, ultra |
-| Astra | `gpt-6-astra` | `low` | low, medium, high, xhigh, max, ultra |
-
-Official guidance recommends GPT-6.1 Sol for complex coding and Luna for focused,
-repeatable work, starting at High for Luna or Light (`low`) for Astra. These are
-starting policies rather than a universal ordering of model/effort pairs. Compare
-task quality, available budgets, token use and latency jointly. The latest Sol
-rollout depends on plan, client, and workspace settings; preserve a capable
-explicitly selected model rather than switching merely because another is newer.
-
-GPT-5.6 Luna, Terra, and Sol remain visible in the observed catalog during rollout;
-they are compatibility routes, not the defaults. No `gpt-6-terra` model was found.
-`sol-general` replaces the everyday Terra role with GPT-6.1 Sol. The old
-`terra-general` filename/name remains as a compatibility profile using the same
-Sol model/effort, so updates do not strand existing callers or obsolete profiles.
-The optional `astra-integrator` uses GPT-6 Astra at `low`; increase effort when
-the task warrants it. None of the native profiles uses a custom model provider.
-
-Codex supports `ultra` on observed Sol/Astra routes as an orchestration mode;
-Luna does not support it. API reasoning parameters are a different contract:
-do not copy API `none` or omit surface checks because a model page lists an
-API capability. The installed Codex catalog did not offer `none` on these routes.
-The separate Decisions evaluator currently supports only `gpt-6-luna` and receives
-no Codex effort parameter. See [decision-providers.md](decision-providers.md).
+Keep older IDs for explicit compatible routes. Persistent requires separate host
+activation and is excluded from automatic recommendations. The Decisions evaluator
+uses Luna independently of downstream model selection.
 
 ## Thread and model behavior
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.14.1 — Hybrid Routing v0.1.0
+
+- **Updated Astra Integrator to GPT-6.3 Astra** (`gpt-6.3-astra`) with `medium` reasoning effort by default.
+- Updated the general and expert Sol profiles to GPT-6.2 Sol.
+- Added a local Codex plugin with nine MCP tools. The standalone skill and CLI remain available.
+- Added opt-in recommendations based on verified task outcomes, latency and usage.
+- Added checks for incomplete local responses and unexpected model IDs. The plugin also reports native model-switching support.
+
 ## Unreleased - 2026-10-17
 
 - Distinguish an unavailable/blocked permission checker from an unsafe ACL

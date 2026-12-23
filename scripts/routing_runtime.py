@@ -113,8 +113,8 @@ def transport_observer(transport, local=False):
             try:
                 reported = core.read_json(raw.decode('utf-8')).get('usage')
                 if local and isinstance(reported, dict):
-                    reported = {'input_tokens': reported.get('prompt_tokens'),
-                                'output_tokens': reported.get('completion_tokens')}
+                    reported = {'input_tokens': reported.get('prompt_tokens', reported.get('input_tokens')),
+                                'output_tokens': reported.get('completion_tokens', reported.get('output_tokens'))}
                 observations['usage'] = state.usage(reported)
             except (ValueError, TypeError, AttributeError, UnicodeError, RecursionError):
                 pass
@@ -201,6 +201,9 @@ def prepare(packet, config=Config(), overrides=core.Overrides(), environment=Non
         local_status = 'unconfigured' if not config.local.model or not config.local.base_url else ('offline' if offline else 'ineligible')
         eligible_local = [c for c in prospective.candidates if c.adapter == 'local'
                           and c.model == config.local.model and c.effort in config.local.efforts] if prospective else []
+        if set(packet.get('required_modalities', ['text'])) - {'text'}:
+            eligible_local = []
+            local_status = 'unsupported_modality'
         if not offline and packet.get('local_work_eligible', False) and eligible_local:
             try:
                 probe_timeout = min(config.local.timeout_seconds,
@@ -357,6 +360,10 @@ def execute_local(packet, config, overrides=core.Overrides(), environment=None, 
         if timeout <= 0:
             raise core.ProviderFailure('deadline_exhausted')
         data = local_request(replace(config.local, timeout_seconds=timeout), environment, transport, 'POST', encoded)
+        if data.get('model', local.model) != local.model:
+            raise core.ProviderFailure('unexpected_model')
+        if data['choices'][0].get('finish_reason') not in (None, 'stop') or data['choices'][0]['message'].get('tool_calls'):
+            raise core.ProviderFailure('incomplete_output')
         content = data['choices'][0]['message']['content']
         if not isinstance(content, str) or not content.strip():
             raise ValueError()
