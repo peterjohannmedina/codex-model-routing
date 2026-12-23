@@ -18,6 +18,7 @@ import uuid
 
 import routing_dashboard as dashboard
 import routing_otel as otel
+import routing_platform as platform
 
 
 def sha(raw): return hashlib.sha256(raw).hexdigest()
@@ -35,7 +36,7 @@ def windows_private(path, compare_path=None):
         command = ['powershell.exe', '-NoProfile', '-NonInteractive', '-File',
             str(Path(__file__).with_name('Test-RoutingTelemetryAcl.ps1')), '-LiteralPath', str(path)]
         if compare_path is not None: command += ['-ComparePath', str(compare_path)]
-        result = subprocess.run(command, capture_output=True, text=True, timeout=5)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=platform.PROBE_TIMEOUT_SECONDS)
         return result.returncode == 0 and json.loads(result.stdout) == {'private': True}
     except (OSError, ValueError, subprocess.TimeoutExpired): return False
 
