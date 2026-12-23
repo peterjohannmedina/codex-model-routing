@@ -10,6 +10,10 @@ import subprocess
 import sys
 import tempfile
 
+# Starting PowerShell on a busy Windows host can take several seconds. Expiry
+# still blocks; it never counts as a private verdict.
+PROBE_TIMEOUT_SECONDS = 20
+
 
 def private(path, helper):
     path = Path(path)
@@ -17,7 +21,7 @@ def private(path, helper):
         try:
             result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-File', str(helper),
                                      '-LiteralPath', str(path)], stdin=subprocess.DEVNULL,
-                                    capture_output=True, text=True, timeout=5)
+                                    capture_output=True, text=True, timeout=PROBE_TIMEOUT_SECONDS)
         except subprocess.TimeoutExpired:
             raise ValueError('private_state_probe_timeout') from None
         except OSError:

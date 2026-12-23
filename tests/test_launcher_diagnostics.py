@@ -16,6 +16,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 import routing_bootstrap as bootstrap
 import routing_platform as platform
 import routing_installation as installation
+import routing_otel_setup as otel_setup
 
 
 class LauncherDiagnostics(unittest.TestCase):
@@ -42,6 +43,22 @@ class LauncherDiagnostics(unittest.TestCase):
         for result,error,code in failures:
             with self.subTest(code=code),self.assertRaisesRegex(ValueError,'^private_state_probe_'+code+'$'):
                 self.probe(result,error)
+
+    def test_slow_probe_gets_the_longer_limit_and_expiry_still_blocks(self):
+        self.assertGreaterEqual(platform.PROBE_TIMEOUT_SECONDS,15)
+        self.assertGreater(bootstrap.START_TIMEOUT_SECONDS,platform.PROBE_TIMEOUT_SECONDS)
+        private=SimpleNamespace(returncode=0,stdout='{"private":true}')
+        for probe in (lambda:platform.private(ROOT,ROOT/'scripts/Test-RoutingTelemetryAcl.ps1'),
+                      lambda:otel_setup.windows_private(ROOT)):
+            with patch.object(platform,'os',SimpleNamespace(name='nt')), \
+                 patch.object(subprocess,'run',return_value=private) as run:
+                self.assertTrue(probe())
+                self.assertEqual(run.call_args.kwargs['timeout'],platform.PROBE_TIMEOUT_SECONDS)
+        expired=subprocess.TimeoutExpired(['private/path'],platform.PROBE_TIMEOUT_SECONDS)
+        with patch.object(subprocess,'run',side_effect=expired):
+            self.assertFalse(otel_setup.windows_private(ROOT))
+            with patch.object(otel_setup,'os',SimpleNamespace(name='nt')):
+                self.assertFalse(otel_setup.private_permissions(ROOT,ROOT/'VERSION',ROOT))
 
     def test_pythonw_error_surfaces_only_fixed_code_and_hint_without_private_output(self):
         with patch.object(bootstrap.sys,'stdout',None),patch.object(bootstrap,'os',SimpleNamespace(name='nt')), \

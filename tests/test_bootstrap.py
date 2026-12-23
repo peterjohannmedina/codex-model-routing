@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import hashlib
 import unittest
 from unittest.mock import patch
@@ -23,7 +24,7 @@ import routing_platform as platform
 class Fixture(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(prefix='routing-otel-setup-bootstrap-',dir=ROOT.parent)
-        self.addCleanup(self.temp.cleanup)
+        self.addCleanup(self.remove_temp)
         self.root=Path(self.temp.name)
         if os.name=='nt':
             result=subprocess.run(['powershell.exe','-NoProfile','-File',str(ROOT/'tests/set_private_acl_fixture.ps1'),
@@ -31,6 +32,17 @@ class Fixture(unittest.TestCase):
             self.assertEqual(result.returncode,0,'private synthetic ACL fixture failed')
         self.user=self.root/'user with spaces';self.user.mkdir(mode=0o700)
         self.paths=installation.Paths(self.user)
+
+    def remove_temp(self):
+        # run.json is removed before a stopped receiver exits, and Windows keeps
+        # its working directory locked until then. Retry for a bounded time;
+        # the last attempt still raises if something holds the directory.
+        deadline=time.monotonic()+10
+        while time.monotonic()<deadline:
+            try:shutil.rmtree(self.temp.name);break
+            except FileNotFoundError:break
+            except PermissionError:time.sleep(.1)
+        self.temp.cleanup()
 
     def install(self,source=ROOT,**options):
         with installation.lock(self.paths):return installation.install(self.paths,source,**options)
@@ -45,6 +57,18 @@ class Fixture(unittest.TestCase):
         backup=self.paths.service/'backups'/identifier
         record=installation.read_json(backup/'originals.json')[str(installation.SKILL/name)]
         return backup/'files'/record['blob']
+
+
+class FixtureCleanup(Fixture):
+    @unittest.skipUnless(os.name=='nt','Windows locks a process working directory')
+    def test_removal_waits_for_a_process_that_is_still_exiting(self):
+        process=subprocess.Popen([sys.executable,'-c','import time;print(flush=True);time.sleep(1)'],
+            cwd=self.root,stdout=subprocess.PIPE)
+        self.addCleanup(process.stdout.close);self.addCleanup(process.wait)
+        process.stdout.readline()
+        with self.assertRaises(PermissionError):self.root.rmdir()
+        self.remove_temp()
+        self.assertFalse(self.root.exists())
 
 
 class InstallTransactions(Fixture):
@@ -280,7 +304,7 @@ class RealLifecycle(Fixture):
 
     def test_command_exit_does_not_stop_background_server(self):
         result=subprocess.run([sys.executable,'-B',str(self.paths.skill/'scripts/routing_bootstrap.py'),
-            'start','--user-root',str(self.user)],capture_output=True,text=True,timeout=30)
+            'start','--user-root',str(self.user)],capture_output=True,text=True,timeout=60)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
         self.assertTrue(json.loads(result.stdout)['running'])
         self.assertTrue(bootstrap.status(self.paths)['running'])
@@ -289,8 +313,7 @@ class RealLifecycle(Fixture):
         process=subprocess.Popen([sys.executable,'-B',str(self.paths.skill/'scripts/routing_bootstrap.py'),
             '_login','--user-root',str(self.user)],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,**platform.detached())
-        import time
-        deadline=time.monotonic()+15;live=None
+        deadline=time.monotonic()+bootstrap.START_TIMEOUT_SECONDS;live=None
         while time.monotonic()<deadline:
             if self.paths.run.exists():
                 live=bootstrap.controller(self.paths)

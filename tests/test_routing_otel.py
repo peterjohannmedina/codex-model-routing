@@ -402,7 +402,7 @@ class OTelSetup(unittest.TestCase):
     @unittest.skipUnless(sys.platform=='win32','Windows plan launcher')
     def test_powershell_plan_is_read_only(self):
         result=subprocess.run(['powershell.exe','-NoProfile','-File',str(ROOT/'scripts/Prepare-RoutingTelemetry.ps1'),
-            '-CodexHome',str(self.home),'-PythonPath',sys.executable],capture_output=True,text=True,timeout=15)
+            '-CodexHome',str(self.home),'-PythonPath',sys.executable],capture_output=True,text=True,timeout=60)
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertTrue(json.loads(result.stdout)['ready'])
         self.assertEqual(self.config.read_bytes(),self.original)

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Distinguish an unavailable/blocked permission checker from an unsafe ACL
+  verdict, preserving fail-closed behavior and fixed diagnostics without raw
+  subprocess output. Never change ACLs or execution policy to repair a launch.
+- Surface fixed startup errors from Windows pythonw shortcuts instead of failing
+  silently. Add synthetic Windows .lnk coverage for launcher exit, repeated open,
+  authenticated data, controlled stop and recovery from stale lifecycle files.
+- Allow the read-only Windows permission checker 20 seconds instead of 5, and
+  background startup 30 instead of 10. Expiry still blocks startup.
+
 ## 2026.12.14.1 — Hybrid Routing v0.1.0
 
 - **Updated Astra Integrator to GPT-6.3 Astra** (`gpt-6.3-astra`) with `medium` reasoning effort by default.
@@ -10,12 +21,6 @@
 
 ## Unreleased - 2026-10-17
 
-- Distinguish an unavailable/blocked permission checker from an unsafe ACL
-  verdict, preserving fail-closed behavior and fixed diagnostics without raw
-  subprocess output. Never change ACLs or execution policy to repair a launch.
-- Surface fixed startup errors from Windows pythonw shortcuts instead of failing
-  silently. Add synthetic Windows .lnk coverage for launcher exit, repeated open,
-  authenticated data, controlled stop and recovery from stale lifecycle files.
 - Retain bounded admitted choices, validated probabilities, confidence, selection
   latency and policy/evaluator provenance in new router records. Show these in
   Activity with explicit older-record, billing and task-quality limits. Exclude

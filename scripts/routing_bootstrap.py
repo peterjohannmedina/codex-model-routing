@@ -51,6 +51,9 @@ ERROR_HINTS={
 }
 _children={}
 CONTROL_TIMEOUT_SECONDS=3
+# The child checks permissions before it reports ready. Wait past one probe
+# timeout, so that its fixed code is reported and not an unconfirmed start.
+START_TIMEOUT_SECONDS=platform.PROBE_TIMEOUT_SECONDS+10
 
 
 def show_windows_error(code, hint):
@@ -174,7 +177,7 @@ def start(paths, otel=None):
         '--user-root',str(paths.user),'--codex-home',str(paths.codex),'--instance-id',identity]
     _children[identity]=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                      cwd=str(paths.user),close_fds=True,**platform.detached())
-    deadline=time.monotonic()+10
+    deadline=time.monotonic()+START_TIMEOUT_SECONDS
     while time.monotonic()<deadline:
         if ready.is_file():
             value=installation.read_json(ready)
